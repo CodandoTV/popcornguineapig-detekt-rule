@@ -1,6 +1,10 @@
 package com.github.codandotv.popcorngpdetekt.presentation
 
 import org.jetbrains.kotlin.psi.KtFile
+
+internal fun isInsidePackagePrefix(fqName: String, packagePrefix: String): Boolean =
+    fqName == packagePrefix || fqName.startsWith("$packagePrefix.")
+
 internal fun KtFile.fullFileName(): String {
     return StringBuilder().apply {
         val packageFqName = packageFqName.asString()
@@ -13,14 +17,13 @@ internal fun KtFile.fullFileName(): String {
 }
 
 internal fun KtFile.isInternalFile(packagePrefix: String): Boolean {
-    val fullFileName = fullFileName()
-    return fullFileName.contains(packagePrefix)
+    return isInsidePackagePrefix(packageFqName.asString(), packagePrefix)
 }
 
 internal fun KtFile.imports(packagePrefix: String): List<String> {
     return importDirectives.mapNotNull {
         val pathStr = it.importPath?.pathStr
-        if (pathStr?.contains(packagePrefix) == true) {
+        if (pathStr != null && isInsidePackagePrefix(pathStr, packagePrefix)) {
             pathStr
         } else {
             null
