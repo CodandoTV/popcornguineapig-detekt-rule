@@ -22,3 +22,6 @@ jobs:
 
       - name: Run unit tests
         run: ./gradlew :popcornguineapig-detekt-rule:koverHtmlReport
+
+      - name: Verify kotlin-stdlib is not published
+        run: ./gradlew :popcornguineapig-detekt-rule:verifyPublishedMetadata
