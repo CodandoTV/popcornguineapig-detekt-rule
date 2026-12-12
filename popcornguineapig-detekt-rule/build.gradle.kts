@@ -57,13 +57,24 @@ mavenPublishing {
 
 kotlin {
     explicitApi()
+    compilerOptions {
+        // detekt 1.23.8 runs on Kotlin 2.0.21; do not emit calls into 2.1/2.2 stdlib APIs.
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
+    }
 }
 
 dependencies {
     compileOnly(libs.detekt.api)
-    implementation(libs.kotlinx.serialization.json)
+    // Provided at runtime by detekt's own Kotlin runtime; never published.
+    compileOnly(libs.kotlin.stdlib)
+    // The serialization runtime must not drag a newer kotlin-stdlib onto detekt's classpath.
+    implementation(libs.kotlinx.serialization.json) {
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
+    }
     testImplementation(libs.detekt.test)
     testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlin.stdlib)
 }
 
 tasks.koverHtmlReport {
