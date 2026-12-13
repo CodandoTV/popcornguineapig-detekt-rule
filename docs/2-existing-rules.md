@@ -81,5 +81,10 @@ This rule is registered under the rule set ID **`popcorn_guineapig_rules`** and 
 
 ```yaml
 popcorn_guineapig_rules:
-  config: "config/detekt/popcorngp-config.json"
+  config: "/absolute/path/to/config/detekt/popcorngp-config.json"
 ```
+
+The value is used verbatim as a filesystem path: an absolute path is used as is, while a relative
+path resolves against the working directory of the detekt process (`detekt.yml` is plain YAML, so
+`$rootDir` is not expanded there). If the file is missing, the error reports the configured path, the
+resolved absolute path and the working directory.

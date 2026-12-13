@@ -2,8 +2,26 @@
 
 ## 1. Define rules
 
-Create your configuration file at the same level of your `detekt.yml` definition (e.g.,
-`config/detekt/popcorngp-config.json`).
+Create your configuration file anywhere in your project and point the
+`popcorn_guineapig_rules.config` property in `detekt.yml` at it:
+
+```yaml
+popcorn_guineapig_rules:
+  config: "/absolute/path/to/config/detekt/popcorngp-config.json"
+```
+
+The value is used verbatim as a filesystem path:
+
+- an **absolute** path is used as is — prefer this, because it does not depend on how detekt is
+  launched;
+- a **relative** path (e.g. `config/detekt/popcorngp-config.json`) is resolved against the working
+  directory of the process that runs detekt. That directory varies between the Gradle task, the IDE
+  and the `detekt` CLI, and is not guaranteed to be the project root.
+
+`detekt.yml` is plain YAML, so Gradle expressions such as `$rootDir` are not expanded there. The
+`$rootDir` in the Gradle snippet below works because it sits in `build.gradle.kts`, which Gradle does
+expand. If the file is missing, the plugin reports the configured path, the resolved absolute path
+and the working directory.
 
 ```json
 {
