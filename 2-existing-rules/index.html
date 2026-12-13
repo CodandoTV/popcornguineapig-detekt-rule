@@ -637,24 +637,24 @@ Only the <strong>first matching condition</strong> is applied:</p>
 <h3 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h3>
 <p><strong>No dependencies allowed</strong> — files matching <code>*Controller.kt</code> must have zero internal imports:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;filePattern&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;^.*/.+Controller\\.kt$&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;dependenciesAllowed&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">  </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^.*/.+Controller\\.kt$"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"dependenciesAllowed"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
 <span class="p">}</span>
 </code></pre></div>
 <p><strong>Exclusive dependencies</strong> — files under <code>domain/model</code> may only depend on other files in
 <code>domain/model</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;filePattern&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;^.*/domain/model/.+\\.kt$&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;exclusiveDependencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="s2">&quot;.*\\.domain\\.model\\..*&quot;</span>
+<span class="w">  </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^.*/domain/model/.+\\.kt$"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"exclusiveDependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">".*\\.domain\\.model\\..*"</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
 <p><strong>Forbidden dependencies</strong> — files under <code>data</code> must not depend on <code>presentation</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;filePattern&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;^.*/data/.+\\.kt$&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;forbiddenDependencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="s2">&quot;.*\\.presentation\\..*&quot;</span>
+<span class="w">  </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^.*/data/.+\\.kt$"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"forbiddenDependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">".*\\.presentation\\..*"</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -662,8 +662,12 @@ Only the <strong>first matching condition</strong> is applied:</p>
 <p>This rule is registered under the rule set ID <strong><code>popcorn_guineapig_rules</code></strong> and referenced from your
 <code>detekt.yml</code> as:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">popcorn_guineapig_rules</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;config/detekt/popcorngp-config.json&quot;</span>
+<span class="w">  </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="s">"/absolute/path/to/config/detekt/popcorngp-config.json"</span>
 </code></pre></div>
+<p>The value is used verbatim as a filesystem path: an absolute path is used as is, while a relative
+path resolves against the working directory of the detekt process (<code>detekt.yml</code> is plain YAML, so
+<code>$rootDir</code> is not expanded there). If the file is missing, the error reports the configured path, the
+resolved absolute path and the working directory.</p>
 
 
 

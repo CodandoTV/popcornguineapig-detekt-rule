@@ -536,20 +536,35 @@
 
 <h1 id="getting-started">Getting started 🚀<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h1>
 <h2 id="1-define-rules">1. Define rules<a class="headerlink" href="#1-define-rules" title="Permanent link">&para;</a></h2>
-<p>Create your configuration file at the same level of your <code>detekt.yml</code> definition (e.g.,
-<code>config/detekt/popcorngp-config.json</code>).</p>
+<p>Create your configuration file anywhere in your project and point the
+<code>popcorn_guineapig_rules.config</code> property in <code>detekt.yml</code> at it:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">popcorn_guineapig_rules</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="s">"/absolute/path/to/config/detekt/popcorngp-config.json"</span>
+</code></pre></div>
+<p>The value is used verbatim as a filesystem path:</p>
+<ul>
+<li>an <strong>absolute</strong> path is used as is — prefer this, because it does not depend on how detekt is
+  launched;</li>
+<li>a <strong>relative</strong> path (e.g. <code>config/detekt/popcorngp-config.json</code>) is resolved against the working
+  directory of the process that runs detekt. That directory varies between the Gradle task, the IDE
+  and the <code>detekt</code> CLI, and is not guaranteed to be the project root.</li>
+</ul>
+<p><code>detekt.yml</code> is plain YAML, so Gradle expressions such as <code>$rootDir</code> are not expanded there. The
+<code>$rootDir</code> in the Gradle snippet below works because it sits in <code>build.gradle.kts</code>, which Gradle does
+expand. If the file is missing, the plugin reports the configured path, the resolved absolute path
+and the working directory.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;packagePrefix&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;com.gabrielbmoro.moviedb&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;rules&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="nt">"packagePrefix"</span><span class="p">:</span><span class="w"> </span><span class="s2">"com.gabrielbmoro.moviedb"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"rules"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">&quot;filePattern&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;^.*/domain/model/.+\\.kt$&quot;</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;exclusiveDependencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">        </span><span class="s2">&quot;.*\\.domain\\.model\\..*&quot;</span>
+<span class="w">      </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^.*/domain/model/.+\\.kt$"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"exclusiveDependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">".*\\.domain\\.model\\..*"</span>
 <span class="w">      </span><span class="p">]</span>
 <span class="w">    </span><span class="p">},</span>
 <span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">&quot;filePattern&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;^.*/.+Controller\\.kt$&quot;</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;dependenciesAllowed&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">      </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^.*/.+Controller\\.kt$"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"dependenciesAllowed"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
@@ -569,19 +584,19 @@ project.</p>
 dependency. Once configured, the custom rules will automatically be loaded and executed whenever
 Detekt runs as part of your Gradle build.</p>
 <div class="highlight"><pre><span></span><code><span class="n">plugins</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">id</span><span class="p">(</span><span class="s">&quot;io.gitlab.arturbosch.detekt&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">id</span><span class="p">(</span><span class="s">"io.gitlab.arturbosch.detekt"</span><span class="p">)</span>
 <span class="p">}</span>
 
 <span class="n">detekt</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">buildUponDefaultConfig</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 
 <span class="w">    </span><span class="n">config</span><span class="p">.</span><span class="na">setFrom</span><span class="p">(</span>
-<span class="w">        </span><span class="s">&quot;</span><span class="si">$</span><span class="n">rootDir</span><span class="s">/config/detekt/detekt.yml&quot;</span>
+<span class="w">        </span><span class="s">"</span><span class="si">$</span><span class="n">rootDir</span><span class="s">/config/detekt/detekt.yml"</span>
 <span class="w">    </span><span class="p">)</span>
 <span class="p">}</span>
 
 <span class="n">dependencies</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">detektPlugins</span><span class="p">(</span><span class="s">&quot;io.github.codandotv:popcornguineapig-detekt-rule:&lt;version&gt;&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">detektPlugins</span><span class="p">(</span><span class="s">"io.github.codandotv:popcornguineapig-detekt-rule:&lt;version&gt;"</span><span class="p">)</span>
 <span class="p">}</span>
 </code></pre></div>
 <p>This approach is recommended for most Kotlin projects because it integrates seamlessly with your
