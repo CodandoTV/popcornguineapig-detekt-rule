@@ -126,10 +126,12 @@ Before starting any task:
 ### Validation before marking done
 1. Run `./gradlew :popcornguineapig-detekt-rule:koverHtmlReport` — must pass
 2. Run `./gradlew :popcornguineapig-detekt-rule:verifyPublishedMetadata` — must pass
-   (fails if `kotlin-stdlib` leaks onto the plugin's runtime classpath or POM)
-3. Verify tests exist for new logic (tests mirror `src/main` under `src/test/kotlin/.../`)
-4. If adding new configuration fields: update both `DependencyRulesConfig.kt` and `RuleConfig.kt`
-5. If adding a new checker: wire it into `AnalyseArchitectureUseCase.kt`
+   (fails if `kotlin-stdlib` leaks onto the plugin's runtime classpath or POM, or if `module.json` does not declare JVM 11)
+3. Run `./gradlew :popcornguineapig-detekt-rule:verifyBytecodeVersion` — must pass
+   (fails unless every `.class` in the plugin JAR has major version 55 / JVM 11)
+4. Verify tests exist for new logic (tests mirror `src/main` under `src/test/kotlin/.../`)
+5. If adding new configuration fields: update both `DependencyRulesConfig.kt` and `RuleConfig.kt`
+6. If adding a new checker: wire it into `AnalyseArchitectureUseCase.kt`
 
 ---
 
@@ -190,7 +192,7 @@ presentation/ ──→ domain/ ──→ data/
 
 | Workflow | Trigger | What It Does |
 |---|---|---|
-| `pr.yml` | PR to `main` | Runs `koverHtmlReport` and `verifyPublishedMetadata` |
+| `pr.yml` | PR to `main` | Runs `koverHtmlReport`, `verifyPublishedMetadata`, and `verifyBytecodeVersion` |
 | `publish.yml` | Tag push (`v*`) | Publishes to Maven Central |
 | `documentation.yml` | PR to `main` (docs changes) | Deploys Zensical site via `zensical build` |
 

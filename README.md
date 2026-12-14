@@ -12,12 +12,22 @@ Custom [detekt](https://detekt.dev/) plugin from that adds code-level static ana
 
 ## Minimum Requirements
 
+### To use the plugin
+
 | Dependency | Version |
 |---|---|
-| Kotlin | 2.2.0+ |
 | JVM | 11+ |
 | detekt | 1.23.8+ |
-| Gradle | 9.0+ |
+
+> The plugin targets JVM 11 bytecode and Kotlin 2.0 language/API compatibility to match detekt 1.23.8's bundled Kotlin runtime. It works with both the Detekt Gradle plugin and the Detekt CLI.
+
+### To build from source
+
+| Dependency | Version |
+|---|---|
+| JDK | 21 |
+| Gradle | 9.0+ (included via `./gradlew`) |
+| Kotlin | 2.2.0 (managed by Gradle) |
 
 ## 🚀 Setup
 
