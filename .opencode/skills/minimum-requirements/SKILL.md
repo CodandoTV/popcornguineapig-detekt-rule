@@ -25,11 +25,14 @@ Use when the user asks to check or update minimum requirements, or after a depen
 
 2. Read `gradle/libs.versions.toml` to resolve actual version numbers for all dependency references.
 
-3. Derive the minimum requirements a project needs to use this library:
-   - **detekt** ≥ `1.23.8` (compileOnly dep, users must have detekt)
-   - **Kotlin** ≥ `2.2.0` (the library is compiled against this version)
-   - **Gradle** (any version supported by the Gradle wrapper; list the wrapper version from `gradle/wrapper/gradle-wrapper.properties` if available)
-   - **JVM** ≥ the target JVM version from the submodule's build config
+3. Derive the minimum requirements split into **To use the plugin** and **To build from source**:
+   - **To use the plugin**:
+     - **JVM** ≥ the target JVM bytecode version (`jvmTarget` / `targetCompatibility`) from the submodule's build config
+     - **detekt** ≥ `1.23.8` (`compileOnly` dep; detekt bundles its own Kotlin runtime)
+   - **To build from source**:
+     - **JDK** matching `jvmToolchain(...)` in the submodule's build config
+     - **Gradle** ≥ the wrapper version from `gradle/wrapper/gradle-wrapper.properties`
+     - **Kotlin** from `gradle/libs.versions.toml` (managed by Gradle)
 
 4. Find the current version from `popcornguineapig-detekt-rule/version.properties`.
 
@@ -40,12 +43,20 @@ Use when the user asks to check or update minimum requirements, or after a depen
    ```markdown
    ## Minimum Requirements
 
+   ### To use the plugin
+
    | Dependency | Version |
    |---|---|
-   | Kotlin | 2.2.0+ |
    | JVM | 11+ |
    | detekt | 1.23.8+ |
-   | Gradle | 8.x+ |
+
+   ### To build from source
+
+   | Dependency | Version |
+   |---|---|
+   | JDK | 21 |
+   | Gradle | 9.0+ (included via `./gradlew`) |
+   | Kotlin | 2.2.0 (managed by Gradle) |
    ```
 
    Adjust values based on the actual findings from the version catalog and build files.
