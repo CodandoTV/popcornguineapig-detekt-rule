@@ -7,16 +7,18 @@ Create your configuration file anywhere in your project and point the
 
 ```yaml
 popcorn_guineapig_rules:
-  config: "/absolute/path/to/config/detekt/popcorngp-config.json"
+  config: "config/detekt/popcorngp-config.json"
 ```
 
 The value is used verbatim as a filesystem path:
 
-- an **absolute** path is used as is — prefer this, because it does not depend on how detekt is
-  launched;
-- a **relative** path (e.g. `config/detekt/popcorngp-config.json`) is resolved against the working
-  directory of the process that runs detekt. That directory varies between the Gradle task, the IDE
-  and the `detekt` CLI, and is not guaranteed to be the project root.
+- a **relative** path (e.g. `config/detekt/popcorngp-config.json`) is portable across machines and
+  CI, so it fits a committed `detekt.yml`. It is resolved against the working directory of the
+  process that runs detekt — which varies between the Gradle task, the IDE and the `detekt` CLI and
+  is not guaranteed to be the project root — so anchor it to the directory detekt is launched from;
+- an **absolute** path (e.g. `/absolute/path/to/config/detekt/popcorngp-config.json`) is used as is
+  and does not depend on how detekt is launched, but it is machine-specific and not portable — keep
+  it out of a committed `detekt.yml` (use it only in local or generated configs).
 
 `detekt.yml` is plain YAML, so Gradle expressions such as `$rootDir` are not expanded there. The
 `$rootDir` in the Gradle snippet below works because it sits in `build.gradle.kts`, which Gradle does

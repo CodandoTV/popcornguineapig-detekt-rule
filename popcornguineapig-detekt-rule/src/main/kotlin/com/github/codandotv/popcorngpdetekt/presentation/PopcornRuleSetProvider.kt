@@ -22,10 +22,10 @@ Missing required configuration file.
 Example:
 
 $ruleSetId:
-    $configurationKey: "/absolute/path/to/config/detekt/popcorngp-config.json"
+    $configurationKey: "config/detekt/popcorngp-config.json"
 
-Relative paths are resolved against the working directory of the detekt process.
-Prefer an absolute path so the result does not depend on how detekt is launched.
+Relative paths are resolved against the working directory of the detekt process; anchor them to the directory detekt is launched from.
+Absolute paths avoid working-directory differences locally, but are machine-specific and should stay out of a committed detekt.yml.
 """.trimIndent()
             error(errorMessage)
         } else {
