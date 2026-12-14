@@ -20,10 +20,11 @@ The value is used verbatim as a filesystem path:
   and does not depend on how detekt is launched, but it is machine-specific and not portable — keep
   it out of a committed `detekt.yml` (use it only in local or generated configs).
 
-`detekt.yml` is plain YAML, so Gradle expressions such as `$rootDir` are not expanded there. The
-`$rootDir` in the Gradle snippet below works because it sits in `build.gradle.kts`, which Gradle does
-expand. If the file is missing, the plugin reports the configured path, the resolved absolute path
-and the working directory.
+`detekt.yml` is plain YAML, so Gradle expressions such as `$rootDir` are not expanded there (unlike
+`config.setFrom("$rootDir/config/detekt/detekt.yml")` in `build.gradle.kts` under
+[Option 1: Gradle integration](#option-1-gradle-integration), which Gradle evaluates). If the file
+is missing, the plugin reports the configured path, the resolved absolute path and the working
+directory.
 
 ```json
 {
