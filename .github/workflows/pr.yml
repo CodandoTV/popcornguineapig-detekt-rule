@@ -25,3 +25,6 @@ jobs:
 
       - name: Verify kotlin-stdlib is not published
         run: ./gradlew :popcornguineapig-detekt-rule:verifyPublishedMetadata
+
+      - name: Verify JVM 11 bytecode version
+        run: ./gradlew :popcornguineapig-detekt-rule:verifyBytecodeVersion
