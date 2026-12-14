@@ -662,12 +662,14 @@ Only the <strong>first matching condition</strong> is applied:</p>
 <p>This rule is registered under the rule set ID <strong><code>popcorn_guineapig_rules</code></strong> and referenced from your
 <code>detekt.yml</code> as:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">popcorn_guineapig_rules</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="s">"/absolute/path/to/config/detekt/popcorngp-config.json"</span>
+<span class="w">  </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="s">"config/detekt/popcorngp-config.json"</span>
 </code></pre></div>
-<p>The value is used verbatim as a filesystem path: an absolute path is used as is, while a relative
-path resolves against the working directory of the detekt process (<code>detekt.yml</code> is plain YAML, so
-<code>$rootDir</code> is not expanded there). If the file is missing, the error reports the configured path, the
-resolved absolute path and the working directory.</p>
+<p>The value is used verbatim as a filesystem path: a relative path is portable for a committed
+<code>detekt.yml</code> and resolves against the working directory of the detekt process (anchor it to the
+directory detekt is launched from), while an absolute path is used as is locally but is not portable
+across machines or CI (<code>detekt.yml</code> is plain YAML, so <code>$rootDir</code> is not expanded there). If the file
+is missing, the error reports the configured path, the resolved absolute path and the working
+directory.</p>
 
 
 

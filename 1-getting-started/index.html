@@ -539,20 +539,23 @@
 <p>Create your configuration file anywhere in your project and point the
 <code>popcorn_guineapig_rules.config</code> property in <code>detekt.yml</code> at it:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">popcorn_guineapig_rules</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="s">"/absolute/path/to/config/detekt/popcorngp-config.json"</span>
+<span class="w">  </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="s">"config/detekt/popcorngp-config.json"</span>
 </code></pre></div>
 <p>The value is used verbatim as a filesystem path:</p>
 <ul>
-<li>an <strong>absolute</strong> path is used as is — prefer this, because it does not depend on how detekt is
-  launched;</li>
-<li>a <strong>relative</strong> path (e.g. <code>config/detekt/popcorngp-config.json</code>) is resolved against the working
-  directory of the process that runs detekt. That directory varies between the Gradle task, the IDE
-  and the <code>detekt</code> CLI, and is not guaranteed to be the project root.</li>
+<li>a <strong>relative</strong> path (e.g. <code>config/detekt/popcorngp-config.json</code>) is portable across machines and
+  CI, so it fits a committed <code>detekt.yml</code>. It is resolved against the working directory of the
+  process that runs detekt — which varies between the Gradle task, the IDE and the <code>detekt</code> CLI and
+  is not guaranteed to be the project root — so anchor it to the directory detekt is launched from;</li>
+<li>an <strong>absolute</strong> path (e.g. <code>/absolute/path/to/config/detekt/popcorngp-config.json</code>) is used as is
+  and does not depend on how detekt is launched, but it is machine-specific and not portable — keep
+  it out of a committed <code>detekt.yml</code> (use it only in local or generated configs).</li>
 </ul>
-<p><code>detekt.yml</code> is plain YAML, so Gradle expressions such as <code>$rootDir</code> are not expanded there. The
-<code>$rootDir</code> in the Gradle snippet below works because it sits in <code>build.gradle.kts</code>, which Gradle does
-expand. If the file is missing, the plugin reports the configured path, the resolved absolute path
-and the working directory.</p>
+<p><code>detekt.yml</code> is plain YAML, so Gradle expressions such as <code>$rootDir</code> are not expanded there (unlike
+<code>config.setFrom("$rootDir/config/detekt/detekt.yml")</code> in <code>build.gradle.kts</code> under
+<a href="#option-1-gradle-integration">Option 1: Gradle integration</a>, which Gradle evaluates). If the file
+is missing, the plugin reports the configured path, the resolved absolute path and the working
+directory.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"packagePrefix"</span><span class="p">:</span><span class="w"> </span><span class="s2">"com.gabrielbmoro.moviedb"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"rules"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
