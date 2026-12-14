@@ -8,6 +8,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class PopcornGuineapigDetektRuleRepositoryImplTest {
@@ -63,11 +64,12 @@ class PopcornGuineapigDetektRuleRepositoryImplTest {
             repository.load(configuredPath)
         }
 
+        val workingDirectory = assertNotNull(System.getProperty("user.dir"))
         val message = error.message.orEmpty()
         assertTrue(message.contains("not found or is not a regular file"), message)
-        assertTrue(message.contains(configuredPath), message)
-        assertTrue(message.contains(File(configuredPath).absolutePath), message)
-        assertTrue(message.contains(System.getProperty("user.dir").orEmpty()), message)
+        assertTrue(message.contains("Configured path: $configuredPath"), message)
+        assertTrue(message.contains("Resolved absolute path: ${File(configuredPath).absolutePath}"), message)
+        assertTrue(message.contains("Working directory: $workingDirectory"), message)
     }
 
     @Test
@@ -80,7 +82,7 @@ class PopcornGuineapigDetektRuleRepositoryImplTest {
 
         val message = error.message.orEmpty()
         assertTrue(message.contains("not found or is not a regular file"), message)
-        assertTrue(message.contains(directoryPath), message)
-        assertTrue(message.contains(File(directoryPath).absolutePath), message)
+        assertTrue(message.contains("Configured path: $directoryPath"), message)
+        assertTrue(message.contains("Resolved absolute path: ${File(directoryPath).absolutePath}"), message)
     }
 }
