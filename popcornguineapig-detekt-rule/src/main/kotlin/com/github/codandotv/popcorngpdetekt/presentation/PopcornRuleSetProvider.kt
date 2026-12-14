@@ -23,6 +23,9 @@ Example:
 
 $ruleSetId:
     $configurationKey: "config/detekt/popcorngp-config.json"
+
+Relative paths are resolved against the working directory of the detekt process; anchor them to the directory detekt is launched from.
+Absolute paths avoid working-directory differences locally, but are machine-specific and should stay out of a committed detekt.yml.
 """.trimIndent()
             error(errorMessage)
         } else {

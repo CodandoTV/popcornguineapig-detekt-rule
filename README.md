@@ -30,7 +30,8 @@ detektPlugins("io.github.codandotv:popcornguineapig-detekt-rule:<version>")
 
 ### 2. Create the JSON configuration file
 
-It is **important** to place the JSON configuration file at the same level as your `detekt.yml` definition (e.g., `config/detekt/popcorngp-config.json`):
+Store the JSON file anywhere your build can reach it; only the `config` path in `detekt.yml` decides
+where the plugin looks (see the next step).
 
 ```json
 {
@@ -57,6 +58,23 @@ It is **important** to place the JSON configuration file at the same level as yo
 popcorn_guineapig_rules:
     config: "config/detekt/popcorngp-config.json"
 ```
+
+The `config` value is used verbatim as a filesystem path:
+
+- a **relative** path (e.g. `config/detekt/popcorngp-config.json`) is portable across machines and
+  CI, so it fits a committed `detekt.yml`. It is resolved against the working directory of the
+  process that runs detekt — which varies between the Gradle task, the IDE and the `detekt` CLI and
+  is not guaranteed to be the project root — so anchor it to the directory detekt is launched from;
+- an **absolute** path (e.g. `/absolute/path/to/config/detekt/popcorngp-config.json`) is used as is
+  and does not depend on how detekt is launched, but it is machine-specific and not portable — keep
+  it out of a committed `detekt.yml` (use it only in local or generated configs).
+
+`detekt.yml` is plain YAML, so Gradle expressions such as `$rootDir` or `layout.projectDirectory` are
+**not** expanded there. Start detekt from the directory a relative path is anchored to, or use an
+absolute path in a local/uncommitted config.
+
+If the file is missing, the plugin fails with an error that names the configured path, the resolved
+absolute path and the working directory, so you can see which file it tried to read.
 
 ## Configuration Reference
 
