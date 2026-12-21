@@ -34,7 +34,8 @@ Absolute paths avoid working-directory differences locally, but are machine-spec
                 id = ruleSetId,
                 rules = listOf(
                     ArchitectureRulesRule(
-                        dependencyRulesConfig
+                        dependencyRulesConfig = dependencyRulesConfig,
+                        config = config,
                     ),
                 )
             )

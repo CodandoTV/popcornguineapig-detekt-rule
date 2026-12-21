@@ -8,6 +8,7 @@ architectural dependency constraints in your Kotlin projects.
 | Property        | Value                                    |
 |-----------------|------------------------------------------|
 | **Rule ID**     | `ArchitectureRulesRule`                  |
+| **Active by default** | `true`                             |
 | **Severity**    | `CodeSmell`                              |
 | **Debt**        | 5 minutes                                |
 | **Description** | Define dependency rules for your project |
@@ -82,6 +83,21 @@ This rule is registered under the rule set ID **`popcorn_guineapig_rules`** and 
 ```yaml
 popcorn_guineapig_rules:
   config: "config/detekt/popcorngp-config.json"
+```
+
+`ArchitectureRulesRule` is **active by default** (`active: true`) when `config` is provided. Standard detekt rule options are supported under `ArchitectureRulesRule`:
+
+- `active`: defaults to `true`; set to `false` to disable the rule.
+- `excludes`: glob patterns for files to skip.
+- `includes`: glob patterns restricting which files are checked.
+
+```yaml
+popcorn_guineapig_rules:
+  config: "config/detekt/popcorngp-config.json"
+  ArchitectureRulesRule:
+    active: true
+    excludes:
+      - "**/test/**"
 ```
 
 The value is used verbatim as a filesystem path: a relative path is portable for a committed
