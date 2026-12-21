@@ -541,14 +541,6 @@
 <div class="highlight"><pre><span></span><code><span class="nt">popcorn_guineapig_rules</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="s">"config/detekt/popcorngp-config.json"</span>
 </code></pre></div>
-<p><code>ArchitectureRulesRule</code> is <strong>active by default</strong> once <code>popcorn_guineapig_rules.config</code> is set, and honors standard detekt rule options (<code>active</code>, <code>excludes</code>, <code>includes</code>):</p>
-<div class="highlight"><pre><span></span><code><span class="nt">popcorn_guineapig_rules</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="s">"config/detekt/popcorngp-config.json"</span>
-<span class="w">  </span><span class="nt">ArchitectureRulesRule</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">active</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<span class="w">    </span><span class="nt">excludes</span><span class="p">:</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"**/test/**"</span>
-</code></pre></div>
 <p>The value is used verbatim as a filesystem path:</p>
 <ul>
 <li>a <strong>relative</strong> path (e.g. <code>config/detekt/popcorngp-config.json</code>) is portable across machines and
@@ -568,13 +560,13 @@ directory.</p>
 <span class="w">  </span><span class="nt">"packagePrefix"</span><span class="p">:</span><span class="w"> </span><span class="s2">"com.gabrielbmoro.moviedb"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"rules"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^.*/domain/model/.+\\.kt$"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">".*\\.domain\\.model\\..+\\.kt$"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"exclusiveDependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">        </span><span class="s2">".*\\.domain\\.model\\..*"</span>
 <span class="w">      </span><span class="p">]</span>
 <span class="w">    </span><span class="p">},</span>
 <span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^.*/.+Controller\\.kt$"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">".*\\..+Controller\\.kt$"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"dependenciesAllowed"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>

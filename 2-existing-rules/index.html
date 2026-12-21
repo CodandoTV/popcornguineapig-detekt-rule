@@ -573,10 +573,6 @@ architectural dependency constraints in your Kotlin projects.</p>
 <td><code>ArchitectureRulesRule</code></td>
 </tr>
 <tr>
-<td><strong>Active by default</strong></td>
-<td><code>true</code></td>
-</tr>
-<tr>
 <td><strong>Severity</strong></td>
 <td><code>CodeSmell</code></td>
 </tr>
@@ -619,7 +615,7 @@ Only the <strong>first matching condition</strong> is applied:</p>
 <tr>
 <td><code>filePattern</code></td>
 <td><code>String</code></td>
-<td>Regex pattern matching the file paths this rule applies to.</td>
+<td>Regex pattern matching the <strong>fully qualified file name</strong> (<code>&lt;package&gt;.&lt;FileName&gt;.kt</code>, e.g., <code>com.example.domain.Movie.kt</code>) this rule applies to.</td>
 </tr>
 <tr>
 <td><code>dependenciesAllowed</code></td>
@@ -641,14 +637,14 @@ Only the <strong>first matching condition</strong> is applied:</p>
 <h3 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h3>
 <p><strong>No dependencies allowed</strong> — files matching <code>*Controller.kt</code> must have zero internal imports:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^.*/.+Controller\\.kt$"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">".*\\..+Controller\\.kt$"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"dependenciesAllowed"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
 <span class="p">}</span>
 </code></pre></div>
 <p><strong>Exclusive dependencies</strong> — files under <code>domain/model</code> may only depend on other files in
 <code>domain/model</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^.*/domain/model/.+\\.kt$"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">".*\\.domain\\.model\\..+\\.kt$"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"exclusiveDependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="s2">".*\\.domain\\.model\\..*"</span>
 <span class="w">  </span><span class="p">]</span>
@@ -656,7 +652,7 @@ Only the <strong>first matching condition</strong> is applied:</p>
 </code></pre></div>
 <p><strong>Forbidden dependencies</strong> — files under <code>data</code> must not depend on <code>presentation</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^.*/data/.+\\.kt$"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"filePattern"</span><span class="p">:</span><span class="w"> </span><span class="s2">".*\\.data\\..+\\.kt$"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"forbiddenDependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="s2">".*\\.presentation\\..*"</span>
 <span class="w">  </span><span class="p">]</span>
@@ -667,19 +663,6 @@ Only the <strong>first matching condition</strong> is applied:</p>
 <code>detekt.yml</code> as:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">popcorn_guineapig_rules</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="s">"config/detekt/popcorngp-config.json"</span>
-</code></pre></div>
-<p><code>ArchitectureRulesRule</code> is <strong>active by default</strong> (<code>active: true</code>) when <code>config</code> is provided. Standard detekt rule options are supported under <code>ArchitectureRulesRule</code>:</p>
-<ul>
-<li><code>active</code>: defaults to <code>true</code>; set to <code>false</code> to disable the rule.</li>
-<li><code>excludes</code>: glob patterns for files to skip.</li>
-<li><code>includes</code>: glob patterns restricting which files are checked.</li>
-</ul>
-<div class="highlight"><pre><span></span><code><span class="nt">popcorn_guineapig_rules</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="s">"config/detekt/popcorngp-config.json"</span>
-<span class="w">  </span><span class="nt">ArchitectureRulesRule</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">active</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<span class="w">    </span><span class="nt">excludes</span><span class="p">:</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"**/test/**"</span>
 </code></pre></div>
 <p>The value is used verbatim as a filesystem path: a relative path is portable for a committed
 <code>detekt.yml</code> and resolves against the working directory of the detekt process (anchor it to the
