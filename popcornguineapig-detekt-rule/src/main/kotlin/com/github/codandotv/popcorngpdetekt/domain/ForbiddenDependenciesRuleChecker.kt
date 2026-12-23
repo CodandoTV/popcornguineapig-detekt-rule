@@ -5,21 +5,17 @@ import com.github.codandotv.popcorngpdetekt.domain.models.ArchitectureViolationE
 internal class ForbiddenDependenciesRuleChecker {
 
     fun check(notWith: List<String>, deps: List<String>): ArchitectureViolationError? {
-        val affectedRelationship = mutableListOf<String>()
-        notWith.forEach { notWithDep ->
-            deps.forEach { dep ->
-                if (notWithDep.toRegex().matches(dep)) {
-                    affectedRelationship.add(dep)
-                }
-            }
+        val patterns = notWith.map { it.toRegex() }
+        val affectedRelationship = deps.filter { dep ->
+            patterns.any { pattern -> pattern.matches(dep) }
         }
-        if (affectedRelationship.isNotEmpty()) {
-            return ArchitectureViolationError(
+        return if (affectedRelationship.isNotEmpty()) {
+            ArchitectureViolationError(
                 message = "This file should not depend on $notWith",
                 affectedRelationship = affectedRelationship,
             )
         } else {
-            return null
+            null
         }
     }
 }

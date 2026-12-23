@@ -4,21 +4,17 @@ import com.github.codandotv.popcorngpdetekt.domain.models.ArchitectureViolationE
 
 internal class ExclusiveDependenciesRuleChecker {
     internal fun check(justWith: List<String>, deps: List<String>): ArchitectureViolationError? {
-        val affectedRelationship = mutableListOf<String>()
-        justWith.forEach { justWithDep ->
-            deps.forEach { dep ->
-                if (justWithDep.toRegex().matches(dep).not()) {
-                    affectedRelationship.add(dep)
-                }
-            }
+        val patterns = justWith.map { it.toRegex() }
+        val affectedRelationship = deps.filterNot { dep ->
+            patterns.any { pattern -> pattern.matches(dep) }
         }
-        if (affectedRelationship.isNotEmpty()) {
-            return ArchitectureViolationError(
+        return if (affectedRelationship.isNotEmpty()) {
+            ArchitectureViolationError(
                 message = "This file should only depend on $justWith",
                 affectedRelationship = affectedRelationship,
             )
         } else {
-            return null
+            null
         }
     }
 }

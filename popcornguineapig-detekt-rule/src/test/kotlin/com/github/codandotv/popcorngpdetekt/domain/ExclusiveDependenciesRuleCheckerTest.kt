@@ -67,4 +67,39 @@ class ExclusiveDependenciesRuleCheckerTest {
 
         assertNull(result)
     }
+
+    @Test
+    fun `given multiple exclusive patterns when dep matches at least one then passes`() {
+        val result = checker.check(
+            justWith = listOf(".*\\.domain\\..+", ".*\\.model\\..+"),
+            deps = listOf(
+                "com.example.domain.UseCase",
+                "com.example.model.User"
+            )
+        )
+
+        assertNull(result)
+    }
+
+    @Test
+    fun `given multiple exclusive patterns when deps match none then reports each once in order`() {
+        val result = checker.check(
+            justWith = listOf(".*\\.domain\\..+", ".*\\.model\\..+"),
+            deps = listOf(
+                "com.example.data.Repository",
+                "com.example.domain.UseCase",
+                "com.example.network.Api"
+            )
+        )
+
+        assertNotNull(result)
+        assertEquals(
+            "This file should only depend on [.*\\.domain\\..+, .*\\.model\\..+]",
+            result.message
+        )
+        assertEquals(
+            listOf("com.example.data.Repository", "com.example.network.Api"),
+            result.affectedRelationship
+        )
+    }
 }
