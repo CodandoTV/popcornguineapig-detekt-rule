@@ -68,4 +68,28 @@ class ForbiddenDependenciesRuleCheckerTest {
 
         assertNull(result)
     }
+
+    @Test
+    fun `given overlapping forbidden patterns then reports matching dep once in original order`() {
+        val checker = ForbiddenDependenciesRuleChecker()
+
+        val result = checker.check(
+            notWith = listOf(".*\\.network\\..*", ".*\\.data\\..*", ".*Repository$"),
+            deps = listOf(
+                "com.example.data.Repository",
+                "com.example.domain.UseCase",
+                "com.example.network.Api"
+            )
+        )
+
+        assertNotNull(result)
+        assertEquals(
+            "This file should not depend on [.*\\.network\\..*, .*\\.data\\..*, .*Repository$]",
+            result.message
+        )
+        assertEquals(
+            listOf("com.example.data.Repository", "com.example.network.Api"),
+            result.affectedRelationship
+        )
+    }
 }
