@@ -1,15 +1,110 @@
 package com.github.codandotv.popcorngpdetekt.presentation.rules
 
-import com.github.codandotv.popcorngpdetekt.domain.models.DependencyRulesConfig
-import com.github.codandotv.popcorngpdetekt.domain.models.RuleConfig
+import com.github.codandotv.popcorngpdetekt.presentation.PopcornRuleSetProvider
 import io.github.detekt.test.utils.compileContentForTest
 import io.gitlab.arturbosch.detekt.rules.KotlinCoreEnvironmentTest
 import io.gitlab.arturbosch.detekt.test.lint
+import io.gitlab.arturbosch.detekt.test.yamlConfigFromContent
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.writeText
+import com.github.codandotv.popcorngpdetekt.domain.models.DependencyRulesConfig
+import com.github.codandotv.popcorngpdetekt.domain.models.RuleConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @KotlinCoreEnvironmentTest
 class ArchitectureRulesRuleTest {
+
+    private val violatingCode = """
+        package com.example.app.domain.model
+
+        import com.example.app.data.UserRepository
+
+        class User
+    """.trimIndent()
+
+    private fun writeRulesConfig(): Path {
+        val tempDir = Files.createTempDirectory("popcorngp-test").apply {
+            toFile().deleteOnExit()
+        }
+        val configFile = tempDir.resolve("popcorngp-config.json")
+        configFile.toFile().deleteOnExit()
+        configFile.writeText(
+            """
+            {
+              "packagePrefix": "com.example.app",
+              "rules": [
+                {
+                  "filePattern": ".*\\.domain\\.model\\..+\\.kt$",
+                  "exclusiveDependencies": [
+                    ".*\\.domain\\.model\\..*"
+                  ]
+                }
+              ]
+            }
+            """.trimIndent()
+        )
+        return configFile
+    }
+
+    @Test
+    fun `lint reports violation when active key is absent in detekt config`() {
+        val rulesConfig = writeRulesConfig()
+        val detektConfig = yamlConfigFromContent(
+            """
+            popcorn_guineapig_rules:
+              config: "$rulesConfig"
+            """.trimIndent()
+        ).subConfig("popcorn_guineapig_rules")
+
+        val rule = PopcornRuleSetProvider().instance(detektConfig).rules.single() as ArchitectureRulesRule
+        val ktFile = compileContentForTest(violatingCode, filename = "domain/model/User.kt")
+
+        val findings = rule.lint(ktFile)
+
+        assertEquals(1, findings.size)
+    }
+
+    @Test
+    fun `lint reports no findings when ArchitectureRulesRule active is false`() {
+        val rulesConfig = writeRulesConfig()
+        val detektConfig = yamlConfigFromContent(
+            """
+            popcorn_guineapig_rules:
+              config: "$rulesConfig"
+              ArchitectureRulesRule:
+                active: false
+            """.trimIndent()
+        ).subConfig("popcorn_guineapig_rules")
+
+        val rule = PopcornRuleSetProvider().instance(detektConfig).rules.single() as ArchitectureRulesRule
+        val ktFile = compileContentForTest(violatingCode, filename = "domain/model/User.kt")
+
+        val findings = rule.lint(ktFile)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
+    fun `lint reports violation when ArchitectureRulesRule active is true`() {
+        val rulesConfig = writeRulesConfig()
+        val detektConfig = yamlConfigFromContent(
+            """
+            popcorn_guineapig_rules:
+              config: "$rulesConfig"
+              ArchitectureRulesRule:
+                active: true
+            """.trimIndent()
+        ).subConfig("popcorn_guineapig_rules")
+
+        val rule = PopcornRuleSetProvider().instance(detektConfig).rules.single() as ArchitectureRulesRule
+        val ktFile = compileContentForTest(violatingCode, filename = "domain/model/User.kt")
+
+        val findings = rule.lint(ktFile)
+
+        assertEquals(1, findings.size)
+    }
 
     @Test
     fun `given qualified name filePattern when file imports forbidden dependency then reports violation`() {
@@ -36,6 +131,48 @@ class ArchitectureRulesRuleTest {
         val findings = ArchitectureRulesRule(config).lint(ktFile)
 
         assertEquals(1, findings.size)
+    }
+
+    @Test
+    fun `lint skips files matching excludes and still reports other files`() {
+        val rulesConfig = writeRulesConfig()
+        val detektConfig = yamlConfigFromContent(
+            """
+            popcorn_guineapig_rules:
+              config: "$rulesConfig"
+              ArchitectureRulesRule:
+                excludes:
+                  - "ignored/**"
+            """.trimIndent()
+        ).subConfig("popcorn_guineapig_rules")
+
+        val rule = PopcornRuleSetProvider().instance(detektConfig).rules.single() as ArchitectureRulesRule
+        val excludedFile = compileContentForTest(violatingCode, filename = "ignored/domain/model/User.kt")
+        val includedFile = compileContentForTest(violatingCode, filename = "domain/model/User.kt")
+
+        assertEquals(0, rule.lint(excludedFile).size)
+        assertEquals(1, rule.lint(includedFile).size)
+    }
+
+    @Test
+    fun `lint only checks files matching includes`() {
+        val rulesConfig = writeRulesConfig()
+        val detektConfig = yamlConfigFromContent(
+            """
+            popcorn_guineapig_rules:
+              config: "$rulesConfig"
+              ArchitectureRulesRule:
+                includes:
+                  - "included/**"
+            """.trimIndent()
+        ).subConfig("popcorn_guineapig_rules")
+
+        val rule = PopcornRuleSetProvider().instance(detektConfig).rules.single() as ArchitectureRulesRule
+        val includedFile = compileContentForTest(violatingCode, filename = "included/domain/model/User.kt")
+        val otherFile = compileContentForTest(violatingCode, filename = "domain/model/User.kt")
+
+        assertEquals(1, rule.lint(includedFile).size)
+        assertEquals(0, rule.lint(otherFile).size)
     }
 
     @Test

@@ -7,6 +7,7 @@ import com.github.codandotv.popcorngpdetekt.presentation.fullFileName
 import com.github.codandotv.popcorngpdetekt.presentation.imports
 import com.github.codandotv.popcorngpdetekt.presentation.isInternalFile
 import io.gitlab.arturbosch.detekt.api.CodeSmell
+import io.gitlab.arturbosch.detekt.api.Config
 import io.gitlab.arturbosch.detekt.api.Debt
 import io.gitlab.arturbosch.detekt.api.Entity
 import io.gitlab.arturbosch.detekt.api.Issue
@@ -16,7 +17,10 @@ import org.jetbrains.kotlin.psi.KtFile
 
 public class ArchitectureRulesRule(
     private val dependencyRulesConfig: DependencyRulesConfig,
-) : Rule() {
+    config: Config = Config.empty,
+) : Rule(config) {
+    override val active: Boolean
+        get() = valueOrDefault(Config.ACTIVE_KEY, true)
     override val issue: Issue = Issue(
         id = KEY,
         description = "Define dependency rules for you project",

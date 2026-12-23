@@ -69,6 +69,17 @@ popcorn_guineapig_rules:
     config: "config/detekt/popcorngp-config.json"
 ```
 
+`ArchitectureRulesRule` is **active by default** once `popcorn_guineapig_rules.config` is set. You can also configure standard detekt rule options (`active`, `excludes`, `includes`) under `ArchitectureRulesRule`:
+
+```yaml
+popcorn_guineapig_rules:
+    config: "config/detekt/popcorngp-config.json"
+    ArchitectureRulesRule:
+        active: true
+        excludes:
+            - "**/test/**"
+```
+
 The `config` value is used verbatim as a filesystem path:
 
 - a **relative** path (e.g. `config/detekt/popcorngp-config.json`) is portable across machines and
