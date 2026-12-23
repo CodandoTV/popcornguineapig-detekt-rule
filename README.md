@@ -49,13 +49,13 @@ where the plugin looks (see the next step).
   "debug": true,
   "rules": [
     {
-      "filePattern": "^.*/domain/model/.+\\.kt$",
+      "filePattern": ".*\\.domain\\.model\\..+\\.kt$",
       "exclusiveDependencies": [
-        ".*\\.domain.model\\..+"
+        ".*\\.domain\\.model\\..+"
       ]
     },
     {
-      "filePattern": "^.*/.+Controller\\.kt$",
+      "filePattern": ".*\\..+Controller\\.kt$",
       "dependenciesAllowed": false
     }
   ]
@@ -98,7 +98,7 @@ absolute path and the working directory, so you can see which file it tried to r
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `filePattern` | `String` | Yes | Regex pattern matching the file paths this rule applies to. |
+| `filePattern` | `String` | Yes | Regex pattern matching the **fully qualified file name** (`<package>.<FileName>.kt`, e.g., `com.example.domain.Movie.kt`) this rule applies to. |
 | `dependenciesAllowed` | `Boolean?` | No | When set to `false`, the matched file is **not allowed to have any internal imports**. |
 | `exclusiveDependencies` | `String[]` | No | List of regex patterns matched against **fully qualified import paths** (e.g., `com.example.domain.SomeClass`). The file may **only** depend on imports matching at least one of these patterns. |
 | `forbiddenDependencies` | `String[]` | No | List of regex patterns matched against **fully qualified import paths** (e.g., `com.example.domain.SomeClass`). The file **must not** depend on imports matching any of these patterns. |
@@ -118,19 +118,19 @@ For a file matching `filePattern`, the checks are evaluated in the following ord
   "packagePrefix": "com.example.app",
   "rules": [
     {
-      "filePattern": "^.*/domain/.+\\.kt$",
+      "filePattern": ".*\\.domain\\..+\\.kt$",
       "exclusiveDependencies": [
         ".*\\.domain\\..+"
       ]
     },
     {
-      "filePattern": "^.*/data/.+\\.kt$",
+      "filePattern": ".*\\.data\\..+\\.kt$",
       "forbiddenDependencies": [
         ".*\\.presentation\\..+"
       ]
     },
     {
-      "filePattern": "^.*/presentation/.+\\.kt$",
+      "filePattern": ".*\\.presentation\\..+\\.kt$",
       "dependenciesAllowed": false
     }
   ]
