@@ -24,7 +24,9 @@ val versionPublish = versionProperties.getProperty("VERSION")
 
 mavenPublishing {
     publishToMavenCentral()
-    signAllPublications()
+    if (project.hasProperty("signingInMemoryKey") || project.hasProperty("signing.keyId")) {
+        signAllPublications()
+    }
 
     coordinates(
         project.property("GROUP_ID") as String,

@@ -96,6 +96,7 @@ Before starting any task:
 
 | Skill | Task |
 |---|---|
+| `consumer-app-test` | Publish library to Maven Local and run integration tests against an external consumer project |
 | `documentation-review` | Review docs/ for broken links, stale JSON config examples, inconsistencies with README.md and source |
 | `minimum-requirements` | Verify and update minimum dependency versions (Kotlin, JVM, detekt, Gradle) in README.md |
 | `trigger-release` | Cut a release — bump version.properties, update CHANGELOG.md, push v* tag to trigger publish |
