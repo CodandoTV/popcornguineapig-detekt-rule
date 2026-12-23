@@ -1,13 +1,13 @@
 package com.github.codandotv.popcorngpdetekt.domain
 
 import com.github.codandotv.popcorngpdetekt.domain.models.ArchitectureViolationError
-import com.github.codandotv.popcorngpdetekt.domain.models.DependencyRulesConfig
+import com.github.codandotv.popcorngpdetekt.domain.models.RuleConfig
 
 internal interface AnalyseArchitectureUseCase {
     fun check(
         targetFileName: String,
         importsUsedByTheTarget: List<String>,
-        dependencyRulesConfig: DependencyRulesConfig
+        ruleConfig: RuleConfig
     ): ArchitectureViolationError?
 }
 
@@ -18,42 +18,36 @@ internal class AnalyseArchitectureUseCaseImpl(
     override fun check(
         targetFileName: String,
         importsUsedByTheTarget: List<String>,
-        dependencyRulesConfig: DependencyRulesConfig
+        ruleConfig: RuleConfig
     ): ArchitectureViolationError? {
-        dependencyRulesConfig.rules.firstOrNull {
-            targetFileName.matches(it.filePattern.toRegex())
-        }?.let { rule ->
-            return when {
-                rule.dependenciesAllowed == false -> {
-                    if (importsUsedByTheTarget.isNotEmpty()) {
-                        ArchitectureViolationError(
-                            message = "$targetFileName should not have dependencies",
-                            affectedRelationship = importsUsedByTheTarget
-                        )
-                    } else {
-                        null
-                    }
-                }
-
-                rule.forbiddenDependencies.isNotEmpty() -> {
-                    forbiddenDependenciesRuleChecker.check(
-                        notWith = rule.forbiddenDependencies,
-                        deps = importsUsedByTheTarget,
+        return when {
+            ruleConfig.dependenciesAllowed == false -> {
+                if (importsUsedByTheTarget.isNotEmpty()) {
+                    ArchitectureViolationError(
+                        message = "$targetFileName should not have dependencies",
+                        affectedRelationship = importsUsedByTheTarget
                     )
+                } else {
+                    null
                 }
-
-                rule.exclusiveDependencies.isNotEmpty() -> {
-                    exclusiveDependenciesRuleChecker.check(
-                        justWith = rule.exclusiveDependencies,
-                        deps = importsUsedByTheTarget,
-                    )
-                }
-
-                else -> null
             }
-        }
 
-        return null
+            ruleConfig.forbiddenDependencies.isNotEmpty() -> {
+                forbiddenDependenciesRuleChecker.check(
+                    notWith = ruleConfig.forbiddenDependencies,
+                    deps = importsUsedByTheTarget,
+                )
+            }
+
+            ruleConfig.exclusiveDependencies.isNotEmpty() -> {
+                exclusiveDependenciesRuleChecker.check(
+                    justWith = ruleConfig.exclusiveDependencies,
+                    deps = importsUsedByTheTarget,
+                )
+            }
+
+            else -> null
+        }
     }
 
 }

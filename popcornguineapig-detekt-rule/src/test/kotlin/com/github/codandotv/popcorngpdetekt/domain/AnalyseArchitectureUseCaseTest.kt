@@ -1,6 +1,5 @@
 package com.github.codandotv.popcorngpdetekt.domain
 
-import com.github.codandotv.popcorngpdetekt.domain.models.DependencyRulesConfig
 import com.github.codandotv.popcorngpdetekt.domain.models.RuleConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,37 +14,16 @@ class AnalyseArchitectureUseCaseTest {
     )
 
     @Test
-    fun `given no matching rule when checking then returns null`() {
-        val config = DependencyRulesConfig(
-            packagePrefix = "com.example",
-            rules = listOf(RuleConfig(filePattern = ".*\\.domain\\..*"))
+    fun `given rule with dependenciesAllowed false and non-empty imports then returns violation`() {
+        val ruleConfig = RuleConfig(
+            filePattern = ".*\\.data\\..*",
+            dependenciesAllowed = false
         )
 
         val result = useCase.check(
             targetFileName = "com.example.data.SomeFile",
             importsUsedByTheTarget = listOf("com.example.data.Repository"),
-            dependencyRulesConfig = config
-        )
-
-        assertNull(result)
-    }
-
-    @Test
-    fun `given matching rule with dependenciesAllowed false and non-empty imports then returns violation`() {
-        val config = DependencyRulesConfig(
-            packagePrefix = "com.example",
-            rules = listOf(
-                RuleConfig(
-                    filePattern = ".*\\.data\\..*",
-                    dependenciesAllowed = false
-                )
-            )
-        )
-
-        val result = useCase.check(
-            targetFileName = "com.example.data.SomeFile",
-            importsUsedByTheTarget = listOf("com.example.data.Repository"),
-            dependencyRulesConfig = config
+            ruleConfig = ruleConfig
         )
 
         assertNotNull(result)
@@ -60,42 +38,32 @@ class AnalyseArchitectureUseCaseTest {
     }
 
     @Test
-    fun `given matching rule with dependenciesAllowed false and empty imports then returns null`() {
-        val config = DependencyRulesConfig(
-            packagePrefix = "com.example",
-            rules = listOf(
-                RuleConfig(
-                    filePattern = ".*\\.domain\\..*",
-                    dependenciesAllowed = false
-                )
-            )
+    fun `given rule with dependenciesAllowed false and empty imports then returns null`() {
+        val ruleConfig = RuleConfig(
+            filePattern = ".*\\.domain\\..*",
+            dependenciesAllowed = false
         )
 
         val result = useCase.check(
             targetFileName = "com.example.domain.UseCase",
             importsUsedByTheTarget = emptyList(),
-            dependencyRulesConfig = config
+            ruleConfig = ruleConfig
         )
 
         assertNull(result)
     }
 
     @Test
-    fun `given matching rule with forbidden dependencies and a violation then returns error`() {
-        val config = DependencyRulesConfig(
-            packagePrefix = "com.example",
-            rules = listOf(
-                RuleConfig(
-                    filePattern = ".*\\.domain\\..*",
-                    forbiddenDependencies = listOf(".*\\.data\\..*")
-                )
-            )
+    fun `given rule with forbidden dependencies and a violation then returns error`() {
+        val ruleConfig = RuleConfig(
+            filePattern = ".*\\.domain\\..*",
+            forbiddenDependencies = listOf(".*\\.data\\..*")
         )
 
         val result = useCase.check(
             targetFileName = "com.example.domain.UseCase",
             importsUsedByTheTarget = listOf("com.example.data.Repository"),
-            dependencyRulesConfig = config
+            ruleConfig = ruleConfig
         )
 
         assertNotNull(result)
@@ -106,42 +74,32 @@ class AnalyseArchitectureUseCaseTest {
     }
 
     @Test
-    fun `given matching rule with forbidden dependencies and no violation then returns null`() {
-        val config = DependencyRulesConfig(
-            packagePrefix = "com.example",
-            rules = listOf(
-                RuleConfig(
-                    filePattern = ".*\\.domain\\..*",
-                    forbiddenDependencies = listOf(".*\\.data\\..*")
-                )
-            )
+    fun `given rule with forbidden dependencies and no violation then returns null`() {
+        val ruleConfig = RuleConfig(
+            filePattern = ".*\\.domain\\..*",
+            forbiddenDependencies = listOf(".*\\.data\\..*")
         )
 
         val result = useCase.check(
             targetFileName = "com.example.domain.UseCase",
             importsUsedByTheTarget = listOf("com.example.domain.SomeClass"),
-            dependencyRulesConfig = config
+            ruleConfig = ruleConfig
         )
 
         assertNull(result)
     }
 
     @Test
-    fun `given matching rule with exclusive dependencies and a violation then returns error`() {
-        val config = DependencyRulesConfig(
-            packagePrefix = "com.example",
-            rules = listOf(
-                RuleConfig(
-                    filePattern = ".*\\.domain\\..*",
-                    exclusiveDependencies = listOf(".*\\.domain\\..*")
-                )
-            )
+    fun `given rule with exclusive dependencies and a violation then returns error`() {
+        val ruleConfig = RuleConfig(
+            filePattern = ".*\\.domain\\..*",
+            exclusiveDependencies = listOf(".*\\.domain\\..*")
         )
 
         val result = useCase.check(
             targetFileName = "com.example.domain.UseCase",
             importsUsedByTheTarget = listOf("com.example.data.Repository"),
-            dependencyRulesConfig = config
+            ruleConfig = ruleConfig
         )
 
         assertNotNull(result)
@@ -152,41 +110,69 @@ class AnalyseArchitectureUseCaseTest {
     }
 
     @Test
-    fun `given matching rule with exclusive dependencies and no violation then returns null`() {
-        val config = DependencyRulesConfig(
-            packagePrefix = "com.example",
-            rules = listOf(
-                RuleConfig(
-                    filePattern = ".*\\.domain\\..*",
-                    exclusiveDependencies = listOf(".*\\.domain\\..*")
-                )
-            )
+    fun `given rule with exclusive dependencies and no violation then returns null`() {
+        val ruleConfig = RuleConfig(
+            filePattern = ".*\\.domain\\..*",
+            exclusiveDependencies = listOf(".*\\.domain\\..*")
         )
 
         val result = useCase.check(
             targetFileName = "com.example.domain.UseCase",
             importsUsedByTheTarget = listOf("com.example.domain.SomeClass"),
-            dependencyRulesConfig = config
+            ruleConfig = ruleConfig
         )
 
         assertNull(result)
     }
 
     @Test
-    fun `given matching rule with no conditions triggered then returns null`() {
-        val config = DependencyRulesConfig(
-            packagePrefix = "com.example",
-            rules = listOf(
-                RuleConfig(
-                    filePattern = ".*\\.domain\\..*",
-                )
-            )
+    fun `given rule with no conditions triggered then returns null`() {
+        val ruleConfig = RuleConfig(
+            filePattern = ".*\\.domain\\..*",
         )
 
         val result = useCase.check(
             targetFileName = "com.example.domain.UseCase",
             importsUsedByTheTarget = listOf("com.example.domain.SomeClass"),
-            dependencyRulesConfig = config
+            ruleConfig = ruleConfig
+        )
+
+        assertNull(result)
+    }
+
+    @Test
+    fun `given rule with dependenciesAllowed false and forbiddenDependencies then dependenciesAllowed takes precedence`() {
+        val ruleConfig = RuleConfig(
+            filePattern = ".*\\.domain\\..*",
+            dependenciesAllowed = false,
+            forbiddenDependencies = listOf(".*\\.data\\..*")
+        )
+
+        val result = useCase.check(
+            targetFileName = "com.example.domain.UseCase",
+            importsUsedByTheTarget = listOf("com.example.domain.SomeClass"),
+            ruleConfig = ruleConfig
+        )
+
+        assertNotNull(result)
+        assertEquals(
+            "com.example.domain.UseCase should not have dependencies",
+            result.message
+        )
+    }
+
+    @Test
+    fun `given rule with forbiddenDependencies and exclusiveDependencies then forbiddenDependencies takes precedence`() {
+        val ruleConfig = RuleConfig(
+            filePattern = ".*\\.domain\\..*",
+            forbiddenDependencies = listOf(".*\\.data\\..*"),
+            exclusiveDependencies = listOf(".*\\.domain\\..*")
+        )
+
+        val result = useCase.check(
+            targetFileName = "com.example.domain.UseCase",
+            importsUsedByTheTarget = listOf("com.example.network.Api"),
+            ruleConfig = ruleConfig
         )
 
         assertNull(result)

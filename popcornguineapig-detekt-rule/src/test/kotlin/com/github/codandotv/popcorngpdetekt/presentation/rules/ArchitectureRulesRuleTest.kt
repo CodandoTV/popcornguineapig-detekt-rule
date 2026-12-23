@@ -12,6 +12,8 @@ import com.github.codandotv.popcorngpdetekt.domain.models.DependencyRulesConfig
 import com.github.codandotv.popcorngpdetekt.domain.models.RuleConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @KotlinCoreEnvironmentTest
 class ArchitectureRulesRuleTest {
@@ -200,5 +202,100 @@ class ArchitectureRulesRuleTest {
         val findings = ArchitectureRulesRule(config).lint(ktFile)
 
         assertEquals(0, findings.size)
+    }
+
+    @Test
+    fun `given zero matching rules when file has imports then reports no findings`() {
+        val config = DependencyRulesConfig(
+            packagePrefix = "com.example",
+            rules = listOf(
+                RuleConfig(
+                    filePattern = ".*\\.domain\\..+\\.kt$",
+                    dependenciesAllowed = false,
+                )
+            ),
+        )
+        val ktFile = compileContentForTest(
+            content = """
+                package com.example.presentation
+
+                import com.example.domain.GetMoviesUseCase
+
+                class MoviesViewModel
+            """.trimIndent(),
+            filename = "MoviesViewModel.kt",
+        )
+
+        val findings = ArchitectureRulesRule(config).lint(ktFile)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
+    fun `given two overlapping matching rules when file violates both then reports each rule once`() {
+        val config = DependencyRulesConfig(
+            packagePrefix = "com.example",
+            rules = listOf(
+                RuleConfig(
+                    filePattern = ".*\\.domain\\..+",
+                    forbiddenDependencies = listOf(".*\\.data\\..+"),
+                ),
+                RuleConfig(
+                    filePattern = ".*UseCase\\.kt",
+                    forbiddenDependencies = listOf(".*\\.network\\..+"),
+                ),
+            ),
+        )
+        val ktFile = compileContentForTest(
+            content = """
+                package com.example.domain.usecase
+
+                import com.example.data.Repository
+                import com.example.network.Api
+
+                class GetMoviesUseCase
+            """.trimIndent(),
+            filename = "GetMoviesUseCase.kt",
+        )
+
+        val findings = ArchitectureRulesRule(config).lint(ktFile)
+
+        assertEquals(2, findings.size)
+        assertTrue(findings[0].message.contains("com.example.data.Repository"))
+        assertFalse(findings[0].message.contains("com.example.network.Api"))
+        assertTrue(findings[1].message.contains("com.example.network.Api"))
+        assertFalse(findings[1].message.contains("com.example.data.Repository"))
+    }
+
+    @Test
+    fun `given two overlapping matching rules when file violates only first then reports first rule once`() {
+        val config = DependencyRulesConfig(
+            packagePrefix = "com.example",
+            rules = listOf(
+                RuleConfig(
+                    filePattern = ".*\\.domain\\..+",
+                    forbiddenDependencies = listOf(".*\\.data\\..+"),
+                ),
+                RuleConfig(
+                    filePattern = ".*UseCase\\.kt",
+                    forbiddenDependencies = listOf(".*\\.network\\..+"),
+                ),
+            ),
+        )
+        val ktFile = compileContentForTest(
+            content = """
+                package com.example.domain.usecase
+
+                import com.example.data.Repository
+
+                class GetMoviesUseCase
+            """.trimIndent(),
+            filename = "GetMoviesUseCase.kt",
+        )
+
+        val findings = ArchitectureRulesRule(config).lint(ktFile)
+
+        assertEquals(1, findings.size)
+        assertTrue(findings.single().message.contains("com.example.data.Repository"))
     }
 }

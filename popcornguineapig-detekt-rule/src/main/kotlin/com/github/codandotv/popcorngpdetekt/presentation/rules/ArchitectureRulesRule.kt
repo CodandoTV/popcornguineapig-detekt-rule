@@ -35,19 +35,26 @@ public class ArchitectureRulesRule(
 
     override fun visit(root: KtFile) {
         super.visit(root)
-        val entity = Entity.from(root)
-
         logger.logIfDebug(tag = KEY, "Visiting $root")
 
-        dependencyRulesConfig.rules.forEach { targetRegex ->
-            logger.logIfDebug(tag = KEY, "targetRegex-->$targetRegex")
+        val isInternalFile = root.isInternalFile(
+            packagePrefix = dependencyRulesConfig.packagePrefix,
+        )
+        if (!isInternalFile) return
 
-            val isInternalFile = root.isInternalFile(
-                packagePrefix = dependencyRulesConfig.packagePrefix,
-            )
-            val fullFileName = root.fullFileName()
-            val isTargetFile = isInternalFile && fullFileName.matches(
-                targetRegex.filePattern.toRegex()
+        val entity = Entity.from(root)
+        val fullFileName = root.fullFileName()
+        val imports = root.imports(packagePrefix = dependencyRulesConfig.packagePrefix)
+        logger.logIfDebug(
+            tag = KEY,
+            "imports-->${imports.size}"
+        )
+
+        dependencyRulesConfig.rules.forEach { ruleConfig ->
+            logger.logIfDebug(tag = KEY, "targetRegex-->$ruleConfig")
+
+            val isTargetFile = fullFileName.matches(
+                ruleConfig.filePattern.toRegex()
             )
             logger.logIfDebug(
                 tag = KEY,
@@ -55,15 +62,10 @@ public class ArchitectureRulesRule(
             )
 
             if (isTargetFile) {
-                val imports = root.imports(packagePrefix = dependencyRulesConfig.packagePrefix)
-                logger.logIfDebug(
-                    tag = KEY,
-                    "imports-->${imports.size}"
-                )
                 val violation = checker.check(
                     targetFileName = fullFileName,
-                    dependencyRulesConfig = dependencyRulesConfig,
-                    importsUsedByTheTarget = imports
+                    importsUsedByTheTarget = imports,
+                    ruleConfig = ruleConfig
                 )
                 if (violation != null) {
                     val violatingImports = violation.affectedRelationship
