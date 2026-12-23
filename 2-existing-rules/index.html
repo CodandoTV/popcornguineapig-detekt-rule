@@ -573,6 +573,10 @@ architectural dependency constraints in your Kotlin projects.</p>
 <td><code>ArchitectureRulesRule</code></td>
 </tr>
 <tr>
+<td><strong>Active by default</strong></td>
+<td><code>true</code></td>
+</tr>
+<tr>
 <td><strong>Severity</strong></td>
 <td><code>CodeSmell</code></td>
 </tr>
@@ -663,6 +667,19 @@ Only the <strong>first matching condition</strong> is applied:</p>
 <code>detekt.yml</code> as:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">popcorn_guineapig_rules</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="s">"config/detekt/popcorngp-config.json"</span>
+</code></pre></div>
+<p><code>ArchitectureRulesRule</code> is <strong>active by default</strong> (<code>active: true</code>) when <code>config</code> is provided. Standard detekt rule options are supported under <code>ArchitectureRulesRule</code>:</p>
+<ul>
+<li><code>active</code>: defaults to <code>true</code>; set to <code>false</code> to disable the rule.</li>
+<li><code>excludes</code>: glob patterns for files to skip.</li>
+<li><code>includes</code>: glob patterns restricting which files are checked.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="nt">popcorn_guineapig_rules</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="s">"config/detekt/popcorngp-config.json"</span>
+<span class="w">  </span><span class="nt">ArchitectureRulesRule</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">active</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">excludes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"**/test/**"</span>
 </code></pre></div>
 <p>The value is used verbatim as a filesystem path: a relative path is portable for a committed
 <code>detekt.yml</code> and resolves against the working directory of the detekt process (anchor it to the
