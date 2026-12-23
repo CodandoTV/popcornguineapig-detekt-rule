@@ -102,6 +102,10 @@ class ArchitectureRulesRuleTest {
         val ktFile = compileContentForTest(violatingCode, filename = "domain/model/User.kt")
 
         val findings = rule.lint(ktFile)
+
+        assertEquals(1, findings.size)
+    }
+
     @Test
     fun `given qualified name filePattern when file imports forbidden dependency then reports violation`() {
         val config = DependencyRulesConfig(
@@ -197,5 +201,4 @@ class ArchitectureRulesRuleTest {
 
         assertEquals(0, findings.size)
     }
-}
 }
