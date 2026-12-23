@@ -10,9 +10,6 @@ import java.nio.file.Path
 import kotlin.io.path.writeText
 import com.github.codandotv.popcorngpdetekt.domain.models.DependencyRulesConfig
 import com.github.codandotv.popcorngpdetekt.domain.models.RuleConfig
-import io.github.detekt.test.utils.compileContentForTest
-import io.gitlab.arturbosch.detekt.rules.KotlinCoreEnvironmentTest
-import io.gitlab.arturbosch.detekt.test.lint
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -172,6 +169,9 @@ class ArchitectureRulesRuleTest {
 
         assertEquals(1, rule.lint(includedFile).size)
         assertEquals(0, rule.lint(otherFile).size)
+    }
+
+    @Test
     fun `given path-style filePattern when file has forbidden dependency then does not match qualified name`() {
         val config = DependencyRulesConfig(
             packagePrefix = "com.example",
@@ -197,4 +197,5 @@ class ArchitectureRulesRuleTest {
 
         assertEquals(0, findings.size)
     }
+}
 }
