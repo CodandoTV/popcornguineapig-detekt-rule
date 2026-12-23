@@ -36,7 +36,7 @@ Each rule entry in the `rules` array supports the following fields:
 
 | Field                   | Type       | Description                                                                                       |
 |-------------------------|------------|---------------------------------------------------------------------------------------------------|
-| `filePattern`           | `String`   | Regex pattern matching the file paths this rule applies to.                                       |
+| `filePattern`           | `String`   | Regex pattern matching the **fully qualified file name** (`<package>.<FileName>.kt`, e.g., `com.example.domain.Movie.kt`) this rule applies to. |
 | `dependenciesAllowed`   | `Boolean?` | When set to `false`, the matched file is **not allowed to have any internal imports**.            |
 | `forbiddenDependencies` | `String[]` | Regex patterns matched against **fully qualified import paths** (e.g., `com.example.domain.SomeClass`). The file **must not** depend on imports matching these patterns. |
 | `exclusiveDependencies` | `String[]` | Regex patterns matched against **fully qualified import paths** (e.g., `com.example.domain.SomeClass`). The file may **only** depend on imports matching at least one of these patterns. |
@@ -47,7 +47,7 @@ Each rule entry in the `rules` array supports the following fields:
 
 ```json
 {
-  "filePattern": "^.*/.+Controller\\.kt$",
+  "filePattern": ".*\\..+Controller\\.kt$",
   "dependenciesAllowed": false
 }
 ```
@@ -57,7 +57,7 @@ Each rule entry in the `rules` array supports the following fields:
 
 ```json
 {
-  "filePattern": "^.*/domain/model/.+\\.kt$",
+  "filePattern": ".*\\.domain\\.model\\..+\\.kt$",
   "exclusiveDependencies": [
     ".*\\.domain\\.model\\..*"
   ]
@@ -68,7 +68,7 @@ Each rule entry in the `rules` array supports the following fields:
 
 ```json
 {
-  "filePattern": "^.*/data/.+\\.kt$",
+  "filePattern": ".*\\.data\\..+\\.kt$",
   "forbiddenDependencies": [
     ".*\\.presentation\\..*"
   ]

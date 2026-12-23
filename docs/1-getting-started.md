@@ -42,13 +42,13 @@ directory.
   "packagePrefix": "com.gabrielbmoro.moviedb",
   "rules": [
     {
-      "filePattern": "^.*/domain/model/.+\\.kt$",
+      "filePattern": ".*\\.domain\\.model\\..+\\.kt$",
       "exclusiveDependencies": [
         ".*\\.domain\\.model\\..*"
       ]
     },
     {
-      "filePattern": "^.*/.+Controller\\.kt$",
+      "filePattern": ".*\\..+Controller\\.kt$",
       "dependenciesAllowed": false
     }
   ]
