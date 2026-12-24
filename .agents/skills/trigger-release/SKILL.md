@@ -2,7 +2,6 @@
 name: trigger-release
 description: Use when the user wants to cut or publish a release — bump version.properties, update CHANGELOG.md, and push a v* tag to trigger publish.yml.
 license: MIT
-compatibility: opencode
 metadata:
   audience: maintainers
   workflow: release
