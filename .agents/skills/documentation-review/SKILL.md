@@ -2,7 +2,6 @@
 name: documentation-review
 description: Use when the user asks to review, audit, or check docs/ for broken links, stale JSON config examples, or inconsistencies with README.md and source code.
 license: MIT
-compatibility: opencode
 metadata:
   audience: maintainers
   workflow: docs

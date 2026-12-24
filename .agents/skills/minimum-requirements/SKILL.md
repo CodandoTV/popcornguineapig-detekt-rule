@@ -2,7 +2,6 @@
 name: minimum-requirements
 description: Use when the user wants to verify or update the minimum dependency requirements in README.md — Kotlin, JVM, detekt, and Gradle versions.
 license: MIT
-compatibility: opencode
 metadata:
   audience: maintainers
   workflow: release

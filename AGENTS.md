@@ -1,6 +1,6 @@
 # Popcorn Guineapig Detekt Rule — AGENTS.md
 
-OpenCode project context. This is the single source of truth for AI sessions — do not
+AI assistant project context. This is the single source of truth for AI sessions — do not
 duplicate its content elsewhere.
 
 ---
@@ -17,14 +17,13 @@ forbidden dependencies, no-dependency files). Published by CodandoTV.
 
 ---
 
-## OpenCode Setup
+## AI Assistant Setup
 
-- Config: `opencode.json` at repo root — `instructions: ["AGENTS.md"]`. Project
-  skills are auto-discovered from `.opencode/skills/`.
-- This `AGENTS.md` is auto-loaded into every session.
-- Skills are loaded on demand via the `skill` tool; the system prompt matches task
-  descriptions against each `SKILL.md` `description`.
-- Task workflow: read this file → find a matching skill in `.opencode/skills/` → read its
+- Context: `AGENTS.md` at repo root is the single source of truth for AI sessions.
+  Project skills are stored in `.agents/skills/`.
+- Skills are loaded on demand by matching task descriptions against each `SKILL.md`
+  `description`.
+- Task workflow: read this file → find a matching skill in `.agents/skills/` → read its
   `SKILL.md` → implement → run validation.
 
 ---
@@ -75,8 +74,8 @@ forbidden dependencies, no-dependency files). Published by CodandoTV.
 │   │       └── KtFileExtensionsTest.kt
 │   └── version.properties              # VERSION=1.0.1 — source of the published version
 ├── docs/                               # Zensical documentation
-├── .opencode/
-│   └── skills/                         # Task-specific guidance (auto-discovered)
+├── .agents/
+│   └── skills/                         # Task-specific guidance (SKILL.md per skill)
 ├── gradle/libs.versions.toml           # Version catalog
 ├── .github/workflows/                  # CI pipelines
 ├── AGENTS.md                           # THIS FILE
@@ -90,7 +89,7 @@ The Gradle module path is `:popcornguineapig-detekt-rule` (same name as the repo
 ## Available Skills
 
 Before starting any task:
-1. List files in `.opencode/skills/` to find a matching skill directory
+1. List files in `.agents/skills/` to find a matching skill directory
 2. Read the `SKILL.md` file inside the matching directory
 3. Follow its instructions before proceeding
 
@@ -102,11 +101,10 @@ Before starting any task:
 | `trigger-release` | Cut a release — bump version.properties, update CHANGELOG.md, push v* tag to trigger publish |
 
 ### Maintenance
-- Adding a skill: create `.opencode/skills/<skill-name>/SKILL.md` — no other file needs
-  updating; opencode auto-discovers it at startup.
-- Do not add per-assistant context files (Claude, Cursor, Copilot, Gemini). OpenCode is
-  the sole supported assistant; anything that would go in such a file belongs in this
-  `AGENTS.md`.
+- Adding a skill: create `.agents/skills/<skill-name>/SKILL.md` and document it in the
+  Available Skills table above.
+- Do not add per-assistant context files (Claude, Cursor, Copilot, Gemini, etc.).
+  Keep all shared project guidance in this `AGENTS.md` and `.agents/skills/`.
 
 ---
 

@@ -2,7 +2,6 @@
 name: consumer-app-test
 description: Use when the user wants to run integration tests by publishing the library to Maven Local and testing all rules against an external consumer project (e.g., ../MovieDB-App).
 license: MIT
-compatibility: opencode
 metadata:
   audience: maintainers
   workflow: verification
